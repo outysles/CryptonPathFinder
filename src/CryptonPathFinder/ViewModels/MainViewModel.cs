@@ -121,7 +121,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly CredentialStore _credStore;
     private string? _savedUser;
     private bool _useCurrentDomain, _useLdaps, _useAltCreds, _isBusy, _isDemo;
-    private string _server, _status = "Bağlanıp analiz edin. Uygulama Active Directory'yi yalnızca okur.";
+    private string _server, _status = "Bağlanıp analiz edin.";
     public bool UseCurrentDomain { get => _useCurrentDomain; set { if (Set(ref _useCurrentDomain, value)) { ServerField.Clear(); SaveConnection(); } } }
     public string Server { get => _server; set { if (Set(ref _server, value)) { ServerField.Clear(); SaveConnection(); } } }
     public bool UseLdaps { get => _useLdaps; set { if (Set(ref _useLdaps, value)) SaveConnection(); } }

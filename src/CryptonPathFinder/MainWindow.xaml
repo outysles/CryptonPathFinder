@@ -76,7 +76,7 @@
             <StackPanel Margin="24" Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
                 <TextBlock Text="Henüz analiz yapılmadı." FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <TextBlock Style="{StaticResource Hint}" MaxWidth="760" HorizontalAlignment="Left"
-                           Text="Crypton PathFinder, Active Directory'yi salt okunur LDAP sorgularıyla okur; üyelikler, nesne izinleri (ACL), yetki devri ve GPO bağlantılarından bir saldırı grafiği kurar ve Domain Admins gibi yüksek değerli hedeflere giden ayrıcalık yükseltme yollarını gösterir. Hiçbir şeyi değiştirmez, istismar etmez, bilet istemez ve kimlik bilgisi okumaz. Yalnızca yetkili iç değerlendirmelerde kullanın."/>
+                           Text="Crypton PathFinder, Active Directory'yi LDAP sorgularıyla okur; üyelikler, nesne izinleri (ACL), yetki devri ve GPO bağlantılarından bir saldırı grafiği kurar ve Domain Admins gibi yüksek değerli hedeflere giden ayrıcalık yükseltme yollarını gösterir. Yalnızca yetkili iç değerlendirmelerde kullanın."/>
             </StackPanel>
 
             <TabControl SelectedIndex="{Binding SelectedTab}" Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
@@ -295,10 +295,9 @@
                         <StackPanel Margin="24" MaxWidth="820" HorizontalAlignment="Left">
                             <Border Style="{StaticResource Panel}" Padding="20">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource Hint}" Text="Yalnızca LDAP arama istekleri gönderilir: Active Directory'de hiçbir nesne değiştirilmez, istismar yapılmaz, Kerberos bileti istenmez/üretilmez, kimlik bilgisi veya parola özeti okunmaz."/>
                                     <TextBlock Style="{StaticResource Hint}" Text="Toplanan ilişkiler: grup üyelikleri (iç içe), nesne izinleri (GenericAll, GenericWrite, WriteDacl, WriteOwner, tüm genişletilmiş haklar, parola sıfırlama, üye ekleme, sahiplik, DCSync), kısıtsız/kısıtlı/kaynak tabanlı yetki devri, AdminSDHolder, GPO bağlantıları ve GPO düzenleme hakları, Kerberoast / AS-REP edilebilir hesaplar, Protected Users."/>
                                     <TextBlock Style="{StaticResource Warn}" Text="Sınırlamalar: Oturum (session) ve yerel yönetici verisi toplanmaz — BloodHound bunlar için SharpHound gibi uç nokta ajanı kullanır. Reddetme ACE'leri, OU devralma engelleme, GPO güvenlik filtreleme ve WMI filtreleri değerlendirilmez. Sonuçlar bir başlangıç noktasıdır; değişiklik yapmadan önce doğrulayın."/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="Farklı kimlik bilgisi kaydedilirse Windows DPAPI ile (yalnızca bu Windows kullanıcısı çözebilir) şifrelenip aşağıdaki klasörde saklanır; günlüğe veya rapora asla yazılmaz. Telemetri yoktur. Bağlantı ayarları ve şifreli kimlik bilgisi aşağıdaki klasördedir (CRYPTON_PF_DATA_DIR ile değiştirilebilir):"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Farklı kimlik bilgisi kaydedilirse Windows DPAPI ile (yalnızca bu Windows kullanıcısı çözebilir) şifrelenip aşağıdaki klasörde saklanır; günlüğe veya rapora asla yazılmaz. Bağlantı ayarları ve şifreli kimlik bilgisi aşağıdaki klasördedir (CRYPTON_PF_DATA_DIR ile değiştirilebilir):"/>
                                     <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" Margin="0,4,0,0"/>
                                     <TextBlock Style="{StaticResource Warn}" Text="{Binding WarningsText}" Margin="0,12,0,0"/>
                                 </StackPanel>

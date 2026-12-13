@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Text;
 
@@ -61,7 +61,7 @@ public static class ReportWriter
         sb.AppendLine($"> {SensitivityNote}");
         if (g.IsDemo) sb.AppendLine(">\n> **DEMO VERİSİ — sentetik; gerçek bir etki alanı değildir.**");
         sb.AppendLine();
-        sb.AppendLine($"- Veri toplama: {g.CollectedUtc:yyyy-MM-dd HH:mm} UTC (salt okunur LDAP)");
+        sb.AppendLine($"- Veri toplama: {g.CollectedUtc:yyyy-MM-dd HH:mm} UTC");
         sb.AppendLine($"- Düğüm: {g.Nodes.Count}, ilişki: {g.Edges.Count}, yüksek değerli hedef: {a.Targets.Count}");
         sb.AppendLine($"- Ayrıcalıksız ilkeden Domain Admins'e yol: **{(a.HasLowPrivPathToDomainAdmins() ? "VAR" : "yok")}**");
         sb.AppendLine($"- Listelenen saldırı yolu: {paths.Count}, riskli ilke: {a.RiskyPrincipals.Count}");
@@ -124,7 +124,7 @@ public static class ReportWriter
         sb.Append($"<p class=\"note\">{H(SensitivityNote)}</p>");
         if (g.IsDemo) sb.Append("<p class=\"demo\">DEMO VERİSİ — sentetik; gerçek bir etki alanı değildir.</p>");
         sb.Append("<ul>");
-        sb.Append($"<li>Veri toplama: {g.CollectedUtc:yyyy-MM-dd HH:mm} UTC (salt okunur LDAP)</li>");
+        sb.Append($"<li>Veri toplama: {g.CollectedUtc:yyyy-MM-dd HH:mm} UTC</li>");
         sb.Append($"<li>Düğüm: {g.Nodes.Count}, ilişki: {g.Edges.Count}, yüksek değerli hedef: {a.Targets.Count}</li>");
         sb.Append($"<li>Ayrıcalıksız ilkeden Domain Admins'e yol: <b>{(a.HasLowPrivPathToDomainAdmins() ? "VAR" : "yok")}</b></li>");
         sb.Append($"<li>Listelenen saldırı yolu: {paths.Count}, riskli ilke: {a.RiskyPrincipals.Count}</li></ul>");
