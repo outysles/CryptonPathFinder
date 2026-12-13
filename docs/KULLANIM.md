@@ -1,4 +1,4 @@
-# Crypton PathFinder — Kullanım kılavuzu
+﻿# Crypton PathFinder — Kullanım kılavuzu
 
 Crypton PathFinder, Active Directory için **salt okunur** bir saldırı yolu analizcisidir (BloodHound tarzı). Etki alanını LDAP arama
 istekleriyle okur, üyelikleri, nesne izinlerini (ACL), yetki devrini ve GPO bağlantılarını bir yönlü grafiğe dönüştürür ve
@@ -21,7 +21,7 @@ Domain Admins gibi **yüksek değerli hedeflere** giden ayrıcalık yükseltme y
 1. **Geçerli etki alanı**: oturum açmış Windows kullanıcısıyla, bilgisayarın etki alanına bağlanır.
 2. **Belirli DC / etki alanı**: `dc01.ornek.local` veya `ornek.local` girin (etki alanına katılmamış makineler için).
 3. **LDAPS (636)**: işaretli değilse LDAP 389 üzerinde Kerberos/Negotiate **imzalama + şifreleme** kullanılır.
-4. **Farklı kimlik bilgisi**: `ETKİALANI\kullanici` ve parola. Parola yalnızca analiz süresince bellekte tutulur, hiçbir yere yazılmaz.
+4. **Farklı kimlik bilgisi**: kutunun yanındaki **Ayarla / Düzenle** bağlantısı bir pencere açar: `ETKİALANI\kullanici` veya UPN ve parola. Bilgiler Windows DPAPI (yalnızca bu Windows kullanıcısı) ile şifrelenip veri klasöründe saklanır; günlüğe veya rapora yazılmaz. Düzenlerken parolayı boş bırakırsanız kayıtlı parola korunur; **Kayıtlı kimlik bilgisini sil** ile kaldırılır. Kutunun işaretini kaldırmak oturum kullanıcısıyla bağlanır ancak kaydı silmez. Bağlantı modu, DC/etki alanı ve LDAPS seçimi de bir sonraki açılışta geri yüklenir.
 5. **Bağlan ve analiz et**. Standart bir etki alanı kullanıcısı yeterlidir; yönetici yetkisi gerekmez.
 
 ## Ekranlar

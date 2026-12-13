@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Crypton.PathFinder.Core;
 
@@ -111,6 +111,7 @@ public sealed class AppSettings
     public string? Server { get; set; }
     public bool UseLdaps { get; set; }
     public string? UserName { get; set; }
+    public bool UseAltCreds { get; set; }
 
     public static string DataDir()
     {

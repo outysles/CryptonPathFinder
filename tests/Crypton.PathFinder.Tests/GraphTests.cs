@@ -347,4 +347,34 @@ public class ExportAndCliTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void CredentialStore_EncryptsAndKeepsPasswordWhenBlank()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"pf-{Guid.NewGuid():N}");
+        try
+        {
+            var store = new CredentialStore(dir);
+            Assert.False(store.Exists);
+            using (var pwd = new System.Security.SecureString())
+            {
+                foreach (var c in "Gizli-Parola-42") pwd.AppendChar(c);
+                store.Save(@"CORP\kullanici", pwd);
+            }
+            var raw = File.ReadAllBytes(Path.Combine(dir, "credential.bin"));
+            Assert.DoesNotContain("Gizli", System.Text.Encoding.UTF8.GetString(raw));
+            Assert.DoesNotContain("kullanici", System.Text.Encoding.UTF8.GetString(raw));
+
+            store.Save("enes@saya.local", null);
+            using (var c = store.Load()!)
+            {
+                Assert.Equal("enes@saya.local", c.UserName);
+                Assert.Equal("Gizli-Parola-42", new System.Net.NetworkCredential("", c.Password).Password);
+            }
+            store.Delete();
+            Assert.False(store.Exists);
+            Assert.Throws<InvalidOperationException>(() => store.Save("x", null));
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
 }

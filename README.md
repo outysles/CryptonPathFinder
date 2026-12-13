@@ -1,4 +1,4 @@
-# Crypton PathFinder
+﻿# Crypton PathFinder
 
 **Salt okunur** Active Directory saldırı yolu analizcisi (BloodHound tarzı) — yetkili iç güvenlik değerlendirmeleri için.
 LDAP ile üyelikleri, ACL'leri, yetki devrini ve GPO bağlantılarını okur; Domain Admins gibi yüksek değerli hedeflere giden
@@ -8,7 +8,7 @@ ayrıcalık yükseltme **yollarını** gösterir ve her adım için Türkçe aç
 
 ## Özellikler
 
-- Salt okunur LDAP (System.DirectoryServices.Protocols): sayfalı arama, Kerberos imzalama/şifreleme veya LDAPS, isteğe bağlı farklı kimlik bilgisi (yalnızca bellekte)
+- Salt okunur LDAP (System.DirectoryServices.Protocols): sayfalı arama, Kerberos imzalama/şifreleme veya LDAPS, isteğe bağlı kaydedilebilir/düzenlenebilir farklı kimlik bilgisi (Windows DPAPI ile şifreli)
 - Kenarlar: MemberOf, GenericAll, GenericWrite, WriteDacl, WriteOwner, AllExtendedRights, ForceChangePassword, AddMember, Owns, DCSync,
   GPO düzenleme / GPO bağlantısı / OU kapsama, kısıtlı / RBCD / kısıtsız yetki devri, AdminSDHolder yayılımı
 - Düğüm bayrakları: Kerberoast ve AS-REP edilebilir hesaplar, adminCount, Protected Users (iç içe, LDAP_MATCHING_RULE_IN_CHAIN)

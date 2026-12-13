@@ -1,6 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using System.Security;
-using System.Windows.Controls;
 using Crypton.App.Mvvm;
 using Crypton.App.Services;
 using Crypton.PathFinder.Core;
@@ -27,7 +25,8 @@ public sealed class StepItem
     public string FromKind => Step.From.KindText;
     public string ToKind => Step.To.KindText;
     public string Label => Step.Info.Label;
-    public string? Mitre => Step.Info.Mitre == "—" ? null : "MITRE ATT&CK " + Step.Info.Mitre;
+    public string? Mitre => Step.Info.Mitre == "—" ? null : Step.Info.Mitre;
+    public string FromIcon => KindIcons.For(Step.From.Kind);
     public string Explanation => Step.Info.Explanation;
     public string Remediation => Step.Info.Remediation;
     public string? Detail => Step.Edge.Detail;
@@ -86,9 +85,12 @@ public sealed class MainViewModel : ObservableObject
         _useCurrentDomain = _settings.UseCurrentDomain;
         _server = _settings.Server ?? "";
         _useLdaps = _settings.UseLdaps;
-        _userName = _settings.UserName ?? "";
+        _credStore = new CredentialStore(dataDir);
+        _savedUser = _credStore.LoadUserName();
+        _useAltCreds = _settings.UseAltCreds && _savedUser != null;
         _selectedStart = StartOptions[0];
-        AnalyzeCommand = new AsyncCommand(p => AnalyzeAsync(p as PasswordBox), _ => !IsBusy);
+        AnalyzeCommand = new AsyncCommand(_ => AnalyzeAsync(), _ => !IsBusy);
+        EditCredentialCommand = new RelayCommand(() => EditCredential());
         LoadDemoCommand = new AsyncCommand(_ => RunAsync(new DemoDirectorySource()), _ => !IsBusy);
         CancelCommand = new RelayCommand(Cancel, () => IsBusy);
         ExportCsvCommand = new RelayCommand(() => Export("saldiri-yollari.csv", "CSV|*.csv", () => Csv.Paths(Paths.Select(p => p.Path))), () => HasResult);
@@ -101,6 +103,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public AsyncCommand AnalyzeCommand { get; }
+    public RelayCommand EditCredentialCommand { get; }
     public AsyncCommand LoadDemoCommand { get; }
     public RelayCommand CancelCommand { get; }
     public RelayCommand ExportCsvCommand { get; }
@@ -112,17 +115,33 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ShowPathsForCommand { get; }
 
     public FieldState ServerField { get; } = new();
-    public FieldState UserField { get; } = new();
     public FieldState PrincipalField { get; } = new();
     public string DataDir => _dataDir;
 
+    private readonly CredentialStore _credStore;
+    private string? _savedUser;
     private bool _useCurrentDomain, _useLdaps, _useAltCreds, _isBusy, _isDemo;
-    private string _server, _userName, _status = "Bağlanıp analiz edin. Uygulama Active Directory'yi yalnızca okur.";
-    public bool UseCurrentDomain { get => _useCurrentDomain; set { if (Set(ref _useCurrentDomain, value)) ServerField.Clear(); } }
-    public string Server { get => _server; set { if (Set(ref _server, value)) ServerField.Clear(); } }
-    public bool UseLdaps { get => _useLdaps; set => Set(ref _useLdaps, value); }
-    public bool UseAltCreds { get => _useAltCreds; set => Set(ref _useAltCreds, value); }
-    public string UserName { get => _userName; set { if (Set(ref _userName, value)) UserField.Clear(); } }
+    private string _server, _status = "Bağlanıp analiz edin. Uygulama Active Directory'yi yalnızca okur.";
+    public bool UseCurrentDomain { get => _useCurrentDomain; set { if (Set(ref _useCurrentDomain, value)) { ServerField.Clear(); SaveConnection(); } } }
+    public string Server { get => _server; set { if (Set(ref _server, value)) { ServerField.Clear(); SaveConnection(); } } }
+    public bool UseLdaps { get => _useLdaps; set { if (Set(ref _useLdaps, value)) SaveConnection(); } }
+    public bool UseAltCreds
+    {
+        get => _useAltCreds;
+        set
+        {
+            if (value == _useAltCreds) return;
+            if (value && !_credStore.Exists && !EditCredential())
+            {
+                Raise(nameof(UseAltCreds));
+                return;
+            }
+            Set(ref _useAltCreds, value);
+            SaveConnection();
+        }
+    }
+    public string? SavedUserName { get => _savedUser; private set { if (Set(ref _savedUser, value)) Raise(nameof(CredentialButtonText)); } }
+    public string CredentialButtonText => SavedUserName is { } u ? $"{u} · Düzenle" : "Ayarla";
     public string Status { get => _status; set => Set(ref _status, value); }
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
     public bool IsDemo { get => _isDemo; private set => Set(ref _isDemo, value); }
@@ -132,8 +151,6 @@ public sealed class MainViewModel : ObservableObject
     public string DomainText => _analysis?.Graph.DomainName ?? "";
     public string StatsText => _analysis == null ? "" :
         $"{_analysis.Graph.Nodes.Count} düğüm · {_analysis.Graph.Edges.Count} ilişki · {_analysis.Targets.Count} yüksek değerli hedef · {_analysis.RiskyPrincipals.Count} riskli ilke";
-    public bool DaPathExists => _analysis?.HasLowPrivPathToDomainAdmins() == true;
-    public string DaPathText => _analysis == null ? "" : DaPathExists ? "Ayrıcalıksız ilkeden Domain Admins'e yol VAR" : "Domain Admins'e ayrıcalıksız yol bulunamadı";
     public string WarningsText => _analysis == null ? "" : string.Join("  ", _analysis.Graph.Warnings);
 
     // Yollar
@@ -192,29 +209,81 @@ public sealed class MainViewModel : ObservableObject
     private int _selectedTab;
     public int SelectedTab { get => _selectedTab; set => Set(ref _selectedTab, value); }
 
-    private async Task AnalyzeAsync(PasswordBox? pb)
+    private async Task AnalyzeAsync()
     {
         if (!UseCurrentDomain && string.IsNullOrWhiteSpace(Server)) { ServerField.Fail("DC veya etki alanı adı girin."); return; }
         if (!UseCurrentDomain && Server.Trim().Any(ch => char.IsWhiteSpace(ch) || ch is '(' or ')' or '*' or '\\' or '/'))
         { ServerField.Fail("Sunucu adı geçersiz karakter içeriyor."); return; }
-        if (UseAltCreds && string.IsNullOrWhiteSpace(UserName)) { UserField.Fail("Kullanıcı adı girin (ETKİALANI\\kullanici)."); return; }
 
+        SavedCredential? cred = null;
+        if (UseAltCreds)
+        {
+            cred = _credStore.Load();
+            if (cred == null)
+            {
+                Dialogs.Info("Kimlik bilgisi", "Kayıtlı kimlik bilgisi okunamadı. Lütfen yeniden girin.", error: true);
+                if (!EditCredential() || (cred = _credStore.Load()) == null) return;
+            }
+        }
+        SaveConnection();
+        try
+        {
+            var source = new LdapCollector(new LdapOptions
+            {
+                Server = UseCurrentDomain ? null : Server.Trim(),
+                UseLdaps = UseLdaps,
+                UserName = cred?.UserName,
+                Password = cred?.Password,
+            });
+            await RunAsync(source);
+        }
+        finally
+        {
+            cred?.Dispose();
+        }
+    }
+
+    /// <summary>Kimlik bilgisi penceresini açar; kayıt yapıldıysa true.</summary>
+    private bool EditCredential()
+    {
+        var action = Dialogs.EditCredential(SavedUserName, _credStore.Exists, out var user, out var pwd);
+        try
+        {
+            switch (action)
+            {
+                case Dialogs.CredentialAction.Save:
+                    _credStore.Save(user, pwd);
+                    SavedUserName = user;
+                    if (!_useAltCreds) { _useAltCreds = true; Raise(nameof(UseAltCreds)); SaveConnection(); }
+                    return true;
+                case Dialogs.CredentialAction.Delete:
+                    _credStore.Delete();
+                    SavedUserName = null;
+                    if (_useAltCreds) { _useAltCreds = false; Raise(nameof(UseAltCreds)); SaveConnection(); }
+                    return false;
+                default:
+                    return false;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or InvalidOperationException)
+        {
+            Dialogs.Info("Kimlik bilgisi", "Kimlik bilgisi kaydedilemedi: " + ex.Message, error: true);
+            return false;
+        }
+        finally
+        {
+            pwd?.Dispose();
+        }
+    }
+
+    private void SaveConnection()
+    {
         _settings.UseCurrentDomain = UseCurrentDomain;
         _settings.Server = Server.Trim();
         _settings.UseLdaps = UseLdaps;
-        _settings.UserName = UseAltCreds ? UserName.Trim() : _settings.UserName;
+        _settings.UseAltCreds = UseAltCreds;
+        _settings.UserName = null;
         try { _settings.Save(_dataDir); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-
-        // Parola yalnızca bu analiz süresince bellekte tutulur; diske/günlüğe yazılmaz.
-        using SecureString? pwd = UseAltCreds ? pb?.SecurePassword.Copy() : null;
-        var source = new LdapCollector(new LdapOptions
-        {
-            Server = UseCurrentDomain ? null : Server.Trim(),
-            UseLdaps = UseLdaps,
-            UserName = UseAltCreds ? UserName.Trim() : null,
-            Password = pwd,
-        });
-        await RunAsync(source);
     }
 
     private async Task RunAsync(IDirectorySource source)
@@ -237,7 +306,7 @@ public sealed class MainViewModel : ObservableObject
             Raise(nameof(SelectedTargetOption));
             _singlePrincipal = null;
             RefreshPaths();
-            foreach (var n in new[] { nameof(HasResult), nameof(DomainText), nameof(StatsText), nameof(DaPathExists), nameof(DaPathText),
+            foreach (var n in new[] { nameof(HasResult), nameof(DomainText), nameof(StatsText),
                          nameof(WarningsText), nameof(Targets), nameof(Risky) }) Raise(n);
             SelectedTarget = analysis.TargetSummaries.FirstOrDefault();
             Status = $"Analiz tamamlandı: {data.DomainName}{(data.IsDemo ? " — DEMO VERİSİ (sentetik)" : "")} · {DateTime.Now:HH:mm}";
