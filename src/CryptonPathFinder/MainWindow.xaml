@@ -73,11 +73,32 @@
         </Border>
 
         <Grid>
-            <StackPanel Margin="24" Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
-                <TextBlock Text="Henüz analiz yapılmadı." FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <TextBlock Style="{StaticResource Hint}" MaxWidth="760" HorizontalAlignment="Left"
-                           Text="Crypton PathFinder, Active Directory'yi LDAP sorgularıyla okur; üyelikler, nesne izinleri (ACL), yetki devri ve GPO bağlantılarından bir saldırı grafiği kurar ve Domain Admins gibi yüksek değerli hedeflere giden ayrıcalık yükseltme yollarını gösterir. Yalnızca yetkili iç değerlendirmelerde kullanın."/>
-            </StackPanel>
+            <Grid Visibility="{Binding HasResult, Converter={StaticResource InverseBoolToVis}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+                    <Border Width="76" Height="76" CornerRadius="38" Background="{StaticResource AccentSoft}"
+                            HorizontalAlignment="Center" Margin="0,0,0,20">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="32" Foreground="{StaticResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Henüz analiz yapılmadı" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center"
+                               Text="Bağlantı bilgilerini girip “Bağlan ve analiz et” ile başlayın. Yüksek değerli hedeflere giden ayrıcalık yükseltme yolları burada görünür."/>
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                            <TextBlock Text="Üyelikler" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                        </Border>
+                        <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                            <TextBlock Text="Nesne izinleri (ACL)" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                        </Border>
+                        <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                            <TextBlock Text="Yetki devri" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                        </Border>
+                        <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,5" Margin="4">
+                            <TextBlock Text="GPO bağlantıları" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
 
             <TabControl SelectedIndex="{Binding SelectedTab}" Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
                 <!-- Saldırı yolları -->
