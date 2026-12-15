@@ -2,7 +2,7 @@
 
 > Salt okunur Active Directory saldırı yolu analizcisi — BloodHound tarzı, istismar yok.
 
-![Saldırı yolları](docs/screenshot-yollar.png)
+![Crypton PathFinder](docs/hero.jpg)
 
 LDAP ile üyelikleri, ACL’leri, yetki devrini ve GPO bağlantılarını okur; Domain Admins gibi yüksek değerli hedeflere giden yolları Türkçe açıklama + düzeltme ile gösterir. **Hiçbir şeyi istismar etmez veya değiştirmez.**
 
