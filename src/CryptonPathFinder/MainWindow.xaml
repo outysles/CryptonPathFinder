@@ -61,7 +61,7 @@
                 Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <TextBlock Text="RAPOR" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <Button Content="HTML" Style="{StaticResource AccentButton}" Command="{Binding ExportHtmlCommand}" ToolTip="Yolları ve düzeltmeleri içeren HTML rapor"/>
+                <Button Content="HTML" Command="{Binding ExportHtmlCommand}" ToolTip="Yolları ve düzeltmeleri içeren HTML rapor"/>
                 <Button Content="Markdown" Command="{Binding ExportMarkdownCommand}"/>
                 <Button Content="Yollar (CSV)" Command="{Binding ExportCsvCommand}" Margin="0"/>
             </StackPanel>
