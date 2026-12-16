@@ -224,7 +224,6 @@ public static class Dialogs
         };
 
         var root = new StackPanel { Margin = new Thickness(20) };
-        root.Children.Add(Text("Tarama bu hesapla yapılır. Bilgiler Windows DPAPI ile şifrelenip yalnızca bu Windows kullanıcısı için saklanır.", "Hint"));
         root.Children.Add(new TextBlock { Text = "Kullanıcı adı", Style = (Style)res.FindResource("Label"), Margin = new Thickness(0, 0, 0, 4) });
         root.Children.Add(user);
         root.Children.Add(userErr);

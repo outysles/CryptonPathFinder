@@ -116,9 +116,9 @@ public static class ReportWriter
         sb.Append("body{font-family:Segoe UI,Arial,sans-serif;background:#121315;color:#E6E8EC;margin:32px;max-width:1100px}");
         sb.Append("h1,h2,h3{font-weight:600}h2{border-bottom:1px solid #30333A;padding-bottom:6px;margin-top:32px}");
         sb.Append("table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #30333A;padding:6px 8px;text-align:left}th{color:#9CA1AA}");
-        sb.Append(".note{background:#2B2E33;padding:10px 14px;border-left:3px solid #FF8A3D}.demo{color:#FF6B5E;font-weight:bold}");
+        sb.Append(".note{background:#2B2E33;padding:10px 14px;border-left:3px solid #A6FF00}.demo{color:#FF6B5E;font-weight:bold}");
         sb.Append(".path{background:#1A1B1E;border:1px solid #30333A;border-radius:6px;padding:12px 16px;margin:12px 0}");
-        sb.Append(".chain{font-family:Consolas,monospace;color:#FFB27A}.sev-Kritik{color:#FF4D4D}.sev-Yüksek{color:#FF8A3D}.dim{color:#9CA1AA}");
+        sb.Append(".chain{font-family:Consolas,monospace;color:#A6FF00}.sev-Kritik{color:#FF4D4D}.sev-Yüksek{color:#FF8A3D}.dim{color:#9CA1AA}");
         sb.Append("</style></head><body>");
         sb.Append($"<h1>Crypton PathFinder raporu — {H(g.DomainName)}</h1>");
         sb.Append($"<p class=\"note\">{H(SensitivityNote)}</p>");

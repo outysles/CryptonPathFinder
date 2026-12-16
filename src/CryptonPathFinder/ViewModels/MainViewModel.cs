@@ -140,8 +140,8 @@ public sealed class MainViewModel : ObservableObject
             SaveConnection();
         }
     }
-    public string? SavedUserName { get => _savedUser; private set { if (Set(ref _savedUser, value)) Raise(nameof(CredentialButtonText)); } }
-    public string CredentialButtonText => SavedUserName is { } u ? $"{u} · Düzenle" : "Ayarla";
+    public string? SavedUserName { get => _savedUser; private set { if (Set(ref _savedUser, value)) Raise(nameof(CredentialEditToolTip)); } }
+    public string CredentialEditToolTip => SavedUserName != null ? "Kimlik bilgisini düzenle" : "Kimlik bilgisi ayarla";
     public string Status { get => _status; set => Set(ref _status, value); }
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
     public bool IsDemo { get => _isDemo; private set => Set(ref _isDemo, value); }

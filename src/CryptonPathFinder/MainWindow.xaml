@@ -40,10 +40,11 @@
                              ToolTip="Örn. dc01.ornek.local veya ornek.local" Margin="0,0,16,0"/>
                     <CheckBox Content="LDAPS (636)" IsChecked="{Binding UseLdaps}" Margin="0,4,16,4" VerticalAlignment="Center"
                               ToolTip="Kapalıyken LDAP 389 üzerinde Kerberos/Negotiate imzalama + şifreleme kullanılır."/>
-                    <CheckBox Content="Farklı kimlik bilgisi" IsChecked="{Binding UseAltCreds}" Margin="0,4,8,4" VerticalAlignment="Center"
+                    <CheckBox Content="Farklı kimlik bilgisi" IsChecked="{Binding UseAltCreds}" Margin="0,4,4,4" VerticalAlignment="Center"
                               ToolTip="Kapalıyken oturum açmış Windows kullanıcısıyla bağlanılır; kayıtlı kimlik bilgisi silinmez."/>
-                    <Button Content="{Binding CredentialButtonText}" Style="{StaticResource LinkButton}" Command="{Binding EditCredentialCommand}"
-                            VerticalAlignment="Center" Margin="0,4,16,4" ToolTip="Kayıtlı kimlik bilgisini düzenle veya sil"/>
+                    <Button Style="{StaticResource IconOnlyButton}" Content="&#xE70F;" FontSize="13" Width="28" Height="28"
+                            Command="{Binding EditCredentialCommand}" VerticalAlignment="Center" Margin="0,2,16,2"
+                            ToolTip="{Binding CredentialEditToolTip}"/>
                 </WrapPanel>
                 <DockPanel Margin="0,8,0,0" LastChildFill="True">
                     <Button DockPanel.Dock="Left" Content="Bağlan ve analiz et" Style="{StaticResource AccentButton}" Command="{Binding AnalyzeCommand}"/>
@@ -55,21 +56,15 @@
             </StackPanel>
         </Border>
 
-        <!-- Özet şeridi -->
+        <!-- Rapor şeridi -->
         <Border DockPanel.Dock="Top" Padding="16,10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
                 Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
-            <DockPanel LastChildFill="False">
-                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding DomainText}" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding StatsText}" Foreground="{StaticResource TextDim}"/>
-                </StackPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="RAPOR" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <Button Content="HTML" Style="{StaticResource AccentButton}" Command="{Binding ExportHtmlCommand}" ToolTip="Yolları ve düzeltmeleri içeren HTML rapor"/>
-                    <Button Content="Markdown" Command="{Binding ExportMarkdownCommand}"/>
-                    <Button Content="Yollar (CSV)" Command="{Binding ExportCsvCommand}" Margin="0"/>
-                </StackPanel>
-            </DockPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="RAPOR" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="HTML" Style="{StaticResource AccentButton}" Command="{Binding ExportHtmlCommand}" ToolTip="Yolları ve düzeltmeleri içeren HTML rapor"/>
+                <Button Content="Markdown" Command="{Binding ExportMarkdownCommand}"/>
+                <Button Content="Yollar (CSV)" Command="{Binding ExportCsvCommand}" Margin="0"/>
+            </StackPanel>
         </Border>
 
         <Grid>
@@ -203,7 +198,7 @@
                                                                     </StackPanel>
                                                                     <TextBlock Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource TextFaint}" FontSize="10" VerticalAlignment="Center" Margin="10,0"/>
                                                                     <Border CornerRadius="10" Padding="9,2" Background="#26FF8A3D" BorderBrush="#80FF8A3D" BorderThickness="1" VerticalAlignment="Center">
-                                                                        <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF8A3D"/>
+                                                                        <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
                                                                     </Border>
                                                                     <TextBlock Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource TextFaint}" FontSize="10" VerticalAlignment="Center" Margin="10,0"/>
                                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding ToKind}">
@@ -286,7 +281,6 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
                             <TextBlock Text="Ara" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBox Width="260" Text="{Binding RiskySearch, UpdateSourceTrigger=PropertyChanged}" ToolTip="İlke, hedef veya bayrak içinde ara"/>
-                            <TextBlock Text="Yönetici olmadığı hâlde yüksek değerli hedeflere ulaşabilen ilkeler; ulaşılan hedef sayısına göre sıralı." Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="16,0,0,0"/>
                             <Button DockPanel.Dock="Right" Content="CSV dışa aktar" Command="{Binding ExportRiskyCommand}" Margin="0"/>
                         </DockPanel>
                         <DataGrid ItemsSource="{Binding Risky}">
